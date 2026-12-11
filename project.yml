@@ -1,0 +1,65 @@
+name: Briefing
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  SWIFT_VERSION: "5.0"
+  CODE_SIGN_STYLE: Automatic
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS: WIDGETS_SIGNED
+targets:
+  Briefing:
+    type: application
+    platform: macOS
+    sources:
+      - frontend/Sources
+      - path: Resources
+        buildPhase: resources
+      - path: AppIcon.icns
+        buildPhase: resources
+    info:
+      path: Config/App-Info.plist
+      properties:
+        CFBundleDisplayName: blant
+        CFBundleIconFile: AppIcon
+        CFBundleShortVersionString: "2.3"
+        CFBundleVersion: "19"
+        CFBundleURLTypes:
+          - CFBundleURLName: Briefing
+            CFBundleURLSchemes: [briefing]
+        NSPrincipalClass: NSApplication
+        LSMinimumSystemVersion: "14.0"
+    entitlements:
+      path: Config/App.entitlements
+      properties:
+        com.apple.security.application-groups: [CK94FG9MS6.ru.briefing.shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: ru.briefing.desktop
+      PRODUCT_NAME: blant
+      OTHER_LDFLAGS: ["$(inherited)", "$(PROJECT_DIR)/.build/libblantcore.a", "-lresolv"]
+    dependencies:
+      - target: BriefingWidgets
+        embed: true
+  BriefingWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - frontend/Widgets
+      - frontend/Sources/Models.swift
+      - frontend/Sources/WidgetData.swift
+    info:
+      path: Config/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: blant
+        CFBundleShortVersionString: "2.3"
+        CFBundleVersion: "19"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/Widgets.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [CK94FG9MS6.ru.briefing.shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: ru.briefing.desktop.widgets
+      SKIP_INSTALL: true
